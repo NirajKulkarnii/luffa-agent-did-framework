@@ -347,7 +347,7 @@ export class SuperBoxManager {
 
     switch (action.type) {
       case "REQUEST_PAYMENT": {
-        const p = action.payload as PaymentRequest;
+        const p = action.payload as unknown as PaymentRequest;
         return [
           `💳 **Payment Request**`,
           ``,
@@ -391,7 +391,15 @@ export class SuperBoxManager {
   }
 
   /**
-   * Build a deep link URL for a SuperBox action
+   * Build a deep link URL for a SuperBox action.
+   *
+   * NOTE: The `luffa://superbox/` deep link scheme is a PROPOSED format
+   * based on standard mobile deep link conventions. The actual Luffa SuperBox
+   * SDK and its official deep link format have not yet been publicly documented.
+   * This implementation will be updated to match the official spec once released.
+   *
+   * The session token and agent DID are included as query parameters so the
+   * mini-program can authenticate the request and verify the agent's identity.
    */
   buildDeepLink(action: SuperBoxAction): string {
     const params = new URLSearchParams({

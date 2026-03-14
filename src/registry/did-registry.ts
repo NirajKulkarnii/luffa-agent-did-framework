@@ -305,30 +305,26 @@ export class DIDRegistry {
   }
 
   private async resolveFromChain(
-    did: string
+    _did: string
   ): Promise<DIDRegistration | null> {
     /**
-     * Production implementation would:
-     * 1. Query Endless Indexer: GET /accounts/{address}/resource/luffa_did_registry::Registry
-     * 2. Parse the DIDEntry from the Move resource
-     * 3. Return the registration
+     * On-chain DID resolution is NOT yet available.
      *
-     * For now, returns null (chain not yet deployed).
-     * The local registry is the source of truth during development.
+     * The `luffa_did_registry` Move module is planned for deployment on the
+     * Endless mainnet. Once deployed, this method will:
+     *   1. Derive the Endless address from the DID's embedded public key hash
+     *   2. Query: GET {rpcUrl}/accounts/{address}/resource/luffa_did_registry::Registry
+     *   3. Parse the DIDEntry from the Move resource
+     *
+     * IMPORTANT: A DID like `did:endless:AjmJ5c...` is NOT an Endless address.
+     * The base58 fragment is a hash of the public key, not the address itself.
+     * Direct RPC queries using the DID fragment as an address will always fail.
+     * The correct approach requires the registry contract to map DID → address.
+     *
+     * Until the contract is deployed, the local in-memory registry is the
+     * authoritative source of truth.
      */
-    try {
-      const resp = await fetch(
-        `${this.chainRpcUrl}/accounts/${did.replace("did:endless:", "")}/resources`,
-        { signal: AbortSignal.timeout(3000) }
-      );
-      if (!resp.ok) return null;
-      // Parse response for DID registry resource
-      // const resources = await resp.json();
-      // const registry = resources.find(r => r.type.includes("luffa_did_registry"));
-      return null; // Contract not yet deployed
-    } catch {
-      return null;
-    }
+    return null;
   }
 }
 

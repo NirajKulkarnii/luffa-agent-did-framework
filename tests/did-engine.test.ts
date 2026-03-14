@@ -139,7 +139,8 @@ describe("DIDEngine", () => {
 
       expect(result.did).toMatch(/^did:endless:/);
       expect(result.handle).toBe("test-agent");
-      expect(result.registered).toBe(true);
+      // registered is false: DID is locally derived (on-chain registry is a future phase)
+      expect(result.registered).toBe(false);
     });
   });
 

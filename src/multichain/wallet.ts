@@ -194,18 +194,36 @@ export class MultiChainWallet {
   }
 
   private ed25519KeyToSolanaAddress(keyBytes: Buffer): string {
-    // Solana addresses are base58-encoded Ed25519 public keys
-    // We use the derived key as the "private key" and compute the public key
-    // For display purposes, we use a deterministic base58-like encoding
+    // Solana addresses are base58-encoded Ed25519 PUBLIC keys (32 bytes).
+    // We use nacl to derive the actual public key from the 32-byte seed.
+    // This produces a valid Solana address that can be queried on-chain.
+    //
+    // Note: we import nacl inline here to avoid circular deps.
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const nacl = require("tweetnacl") as typeof import("tweetnacl");
+    const seed = keyBytes.length === 32 ? keyBytes : keyBytes.slice(0, 32);
+    const keypair = nacl.sign.keyPair.fromSeed(new Uint8Array(seed));
+    const publicKeyBytes = Buffer.from(keypair.publicKey); // 32 bytes
+
+    // Base58 encode the 32-byte public key
     const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-    const hash = createHash("sha256").update(keyBytes).digest();
-    let result = "";
-    let num = BigInt("0x" + hash.toString("hex"));
-    while (num > 0n) {
-      result = ALPHABET[Number(num % 58n)] + result;
-      num = num / 58n;
+    const digits: number[] = [0];
+    for (let i = 0; i < publicKeyBytes.length; i++) {
+      let carry = publicKeyBytes[i];
+      for (let j = 0; j < digits.length; j++) {
+        carry += digits[j] << 8;
+        digits[j] = carry % 58;
+        carry = (carry / 58) | 0;
+      }
+      while (carry > 0) {
+        digits.push(carry % 58);
+        carry = (carry / 58) | 0;
+      }
     }
-    return result.padStart(44, "1").slice(0, 44);
+    let result = "";
+    for (let i = 0; i < publicKeyBytes.length && publicKeyBytes[i] === 0; i++) result += "1";
+    for (let i = digits.length - 1; i >= 0; i--) result += ALPHABET[digits[i]];
+    return result;
   }
 
   // ─── Address Getters ───────────────────────────────────────────────────────

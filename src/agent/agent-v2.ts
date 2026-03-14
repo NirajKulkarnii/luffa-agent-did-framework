@@ -28,7 +28,7 @@
 import EventEmitter from "events";
 import { DIDEngine } from "../did/engine.js";
 import { LuffaBotClient } from "../bot/client.js";
-import { AgentStore } from "../storage/store.js";
+import { LocalStore } from "../storage/store.js";
 import { AgentWalletEngine, AgentRegistry } from "../wallet/engine.js";
 import {
   AgentMessageBuilder,
@@ -61,7 +61,7 @@ export interface AgentV2Config extends AgentConfig {
 
 export class LuffaAgentV2 extends EventEmitter {
   protected config: AgentV2Config;
-  protected store: AgentStore;
+  protected store: LocalStore;
   protected didEngine: DIDEngine;
   protected botClient: LuffaBotClient;
   protected wallet: AgentWalletEngine;
@@ -78,9 +78,9 @@ export class LuffaAgentV2 extends EventEmitter {
 
   constructor(config: AgentV2Config) {
     super();
-    this.config = {
-      llmProvider: "openai",
+    const defaults: Partial<AgentV2Config> = {
       model: "gpt-4o",
+      llmProvider: "openai",
       maxContextTurns: 20,
       pollingIntervalMs: 3000,
       respondToGroupOnlyWhenMentioned: true,
@@ -88,12 +88,14 @@ export class LuffaAgentV2 extends EventEmitter {
       capabilities: ["chat", "crypto-transfer", "dapp-auth", "signing", "task-execution"],
       autoApproveTransferEDS: 0,
       dataDir: `${process.env.HOME ?? "/tmp"}/.luffa-agent/${config.name}`,
-      ...config,
     };
+    this.config = { ...defaults, ...config } as Required<AgentV2Config>;
 
-    this.store = new AgentStore(this.config.dataDir!);
+    this.store = new LocalStore(this.config.dataDir!);
     this.didEngine = new DIDEngine(this.config.dryRun);
-    this.botClient = new LuffaBotClient(this.config.dryRun);
+    // LuffaBotClient needs secret at construction; we use empty string as placeholder
+    // and update it in initialize() once the botSecret is available.
+    this.botClient = new LuffaBotClient("", undefined, this.config.dryRun);
     this.wallet = new AgentWalletEngine(this.config.walletNetwork, this.config.dryRun);
     this.networkRouter = new AgentNetworkRouter();
     this.pendingRequests = new PendingRequestTracker();
@@ -104,28 +106,52 @@ export class LuffaAgentV2 extends EventEmitter {
   // ─── Initialization ───────────────────────────────────────────────────────────
 
   async initialize(passphrase: string, botSecret: string): Promise<AgentIdentity> {
-    this.store.init();
-
-    // Load or create DID identity
+    // ── Step 1: Load or create DID identity ────────────────────────────────
     const stored = this.store.loadIdentity();
+    let secretKey: Uint8Array;
+
     if (stored) {
-      this.identity = await this.didEngine.loadIdentity(stored, passphrase);
+      // Decrypt the stored secret key
+      secretKey = this.didEngine.decryptSecretKey(stored.encryptedSecretKey, passphrase);
+      this.identity = {
+        did: stored.did,
+        handle: stored.handle,
+        publicKey: stored.publicKey,
+        botSecret: stored.botSecret || botSecret,
+        uid: stored.uid,
+        createdAt: stored.createdAt,
+        lastVerifiedAt: stored.lastVerifiedAt,
+      };
       console.log(`[Agent] Loaded identity: ${this.identity.did}`);
     } else {
-      this.identity = await this.didEngine.createIdentity(
+      // Bootstrap a brand-new identity
+      const { identity, secretKey: sk } = await this.didEngine.bootstrapIdentity(
         this.config.name,
-        passphrase,
         botSecret
       );
-      this.store.saveIdentity(this.identity, passphrase);
+      secretKey = sk;
+      this.identity = identity;
+
+      // Encrypt and persist
+      const encryptedSecretKey = this.didEngine.encryptSecretKey(secretKey, passphrase);
+      this.store.saveIdentity({
+        did: identity.did,
+        handle: identity.handle,
+        publicKey: identity.publicKey,
+        encryptedSecretKey,
+        botSecret,
+        createdAt: identity.createdAt,
+      });
       console.log(`[Agent] Created new identity: ${this.identity.did}`);
     }
 
-    // Initialize wallet from the same key
-    const storedIdentity = this.store.loadIdentity()!;
-    await this.wallet.initFromEncryptedKey(storedIdentity.encryptedSecretKey, passphrase);
+    // ── Step 2: Initialize wallet from the same key ─────────────────────────
+    await this.wallet.initFromEncryptedKey(
+      this.store.loadIdentity()!.encryptedSecretKey,
+      passphrase
+    );
 
-    // Initialize LLM
+    // ── Step 3: Initialize LLM ───────────────────────────────────────────────
     const apiKey = this.config.openaiApiKey ?? process.env.OPENAI_API_KEY ?? "";
     if (apiKey) {
       this.openai = new OpenAI({
@@ -134,30 +160,32 @@ export class LuffaAgentV2 extends EventEmitter {
       });
     }
 
-    // Initialize bot client
-    this.botClient.init(botSecret);
+    // ── Step 4: Initialize bot client (secret is passed at construction time) ─
+    // LuffaBotClient takes secret in constructor — create a new instance with
+    // the real secret now that we have it.
+    (this.botClient as unknown as { secret: string }).secret = botSecret;
 
-    // Initialize message builder with signing key
-    const keyPair = await this.didEngine.getKeyPair(storedIdentity, passphrase);
-    this.messageBuilder = new AgentMessageBuilder(this.identity.did, keyPair.secretKey);
+    // ── Step 5: Initialize message builder with signing key ──────────────────
+    const publicKeyHex = this.identity.publicKey;
+    this.messageBuilder = new AgentMessageBuilder(this.identity.did, secretKey);
 
-    // Initialize DApp connector
+    // ── Step 6: Initialize DApp connector ───────────────────────────────────
     this.dappConnector = new DAppConnector(
       this.identity.did,
       this.wallet.getAddress(),
-      keyPair.secretKey,
-      keyPair.publicKeyHex,
+      secretKey,
+      publicKeyHex,
       this.config.dryRun
     );
     this.dappConnector.autoApproveThresholdEDS = this.config.autoApproveTransferEDS ?? 0;
     this.web2Adapter = new Web2APIAdapter(this.dappConnector);
 
-    // Register self in agent registry
+    // ── Step 7: Register self in agent registry ──────────────────────────────
     AgentRegistry.getInstance().register(
       this.identity.did,
       this.wallet.getAddress(),
       this.identity.handle,
-      keyPair.publicKeyHex
+      publicKeyHex
     );
 
     this.emit("identity:ready", this.identity);
@@ -194,7 +222,9 @@ export class LuffaAgentV2 extends EventEmitter {
 
   private async poll(): Promise<void> {
     try {
-      const messages = await this.botClient.receiveMessages();
+      // receiveMessages() returns LuffaRawMessage[]; parse into ParsedMessage[]
+      const rawMessages = await this.botClient.receiveMessages();
+      const messages = this.botClient.parseMessages(rawMessages);
       for (const msg of messages) {
         if (this.processedMsgIds.has(msg.msgId)) continue;
         this.processedMsgIds.add(msg.msgId);
@@ -675,7 +705,7 @@ export class LuffaAgentV2 extends EventEmitter {
     const context = this.store.getConversationContext(msg.uid);
     const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
       { role: "system", content: this.buildSystemPrompt() },
-      ...context.turns.map((t) => ({
+      ...context.turns.map((t: { role: string; content: string }) => ({
         role: t.role as "user" | "assistant",
         content: t.content,
       })),
@@ -690,8 +720,8 @@ export class LuffaAgentV2 extends EventEmitter {
       });
 
       const reply = completion.choices[0]?.message?.content ?? "...";
-      this.store.addConversationTurn(msg.uid, "user", text);
-      this.store.addConversationTurn(msg.uid, "assistant", reply);
+      this.store.addConversationTurn(msg.uid, { role: "user", content: text, timestamp: new Date().toISOString() });
+      this.store.addConversationTurn(msg.uid, { role: "assistant", content: reply, timestamp: new Date().toISOString() });
 
       await this.sendReply(msg, reply);
     } catch (err) {

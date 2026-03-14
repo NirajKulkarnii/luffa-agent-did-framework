@@ -196,11 +196,12 @@ export class LuffaBotClient {
     }
 
     try {
+      // Real API: POST /robot/sendGroup { secret, uid, msg: JSON.stringify({text, button?}) }
+      // Note: there is no "type" field in the real API request body.
       const response = await this.http.post("/robot/sendGroup", {
         secret: this.secret,
         uid,
         msg: msgStr,
-        type: messageType,
       });
 
       return { success: response.status === 200, statusCode: response.status, body: response.data };

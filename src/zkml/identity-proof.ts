@@ -314,17 +314,11 @@ export class ZkMLIdentityVerifier {
       }
     }
 
-    // 4. Verify commitment hash integrity
-    const expectedHash = sha256(
-      JSON.stringify({
-        agentDid: proof.commitment.agentDid,
-        merkleRoot: proof.commitment.merkleRoot,
-        timestamp: proof.commitment.timestamp,
-        capabilityCount: undefined, // will be undefined if not in original
-      })
-    );
-    // Note: we verify the structure is self-consistent, not the exact hash
-    // (since capabilityCount may vary). The signature is the binding proof.
+    // 4. The Ed25519 signature over the commitment object is the binding proof.
+    // The commitment hash itself is informational (it includes capabilityCount
+    // which is not known to the verifier). We do NOT attempt to recompute it
+    // here as that would require knowing capabilityCount. The signature check
+    // in step 2 above is the authoritative integrity verification.
 
     return {
       valid: errors.length === 0,

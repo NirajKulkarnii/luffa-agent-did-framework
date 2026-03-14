@@ -148,6 +148,19 @@ export class AgentWalletEngine {
    */
   async getEDSBalance(address?: string): Promise<TokenBalance> {
     const addr = address ?? this.getAddress();
+
+    // In dry-run mode, return a mock balance without hitting the network
+    if (this.dryRun) {
+      return {
+        symbol: "EDS",
+        name: "Endless Coin",
+        amount: 100_00000000n, // 100 EDS
+        decimals: EDS_DECIMALS,
+        formatted: "100.00000000",
+        assetType: EDS_ASSET_TYPE,
+      };
+    }
+
     try {
       const raw = await this.endless.getAccountEDSAmount({
         accountAddress: addr,
@@ -177,6 +190,12 @@ export class AgentWalletEngine {
    */
   async getAllBalances(address?: string): Promise<TokenBalance[]> {
     const addr = address ?? this.getAddress();
+
+    // In dry-run mode, return mock balances without hitting the network
+    if (this.dryRun) {
+      return [await this.getEDSBalance(addr)]; // getEDSBalance already handles dry-run
+    }
+
     const balances: TokenBalance[] = [];
 
     // Native EDS

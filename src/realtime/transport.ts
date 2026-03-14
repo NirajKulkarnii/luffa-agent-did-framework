@@ -100,20 +100,24 @@ export class TransportManager extends EventEmitter {
     groupId?: string;
     buttons?: Array<{ text: string; value: string }>;
   }): Promise<boolean> {
-    const endpoint = params.groupId
+    // Real Luffa Bot API:
+    //   DM:    POST /robot/send    { secret, uid, msg: JSON.stringify({text, button?}) }
+    //   Group: POST /robot/sendGroup { secret, uid (=group uid), msg: JSON.stringify({text}) }
+    const isGroup = Boolean(params.groupId);
+    const endpoint = isGroup
       ? `${LUFFA_API_BASE}/robot/sendGroup`
       : `${LUFFA_API_BASE}/robot/send`;
 
+    const msgPayload: Record<string, unknown> = { text: params.text };
+    if (params.buttons?.length) {
+      msgPayload.button = params.buttons.map((b) => ({ text: b.text, value: b.value }));
+    }
+
     const body: Record<string, unknown> = {
       secret: this.config.botSecret,
-      uid: params.uid,
-      text: params.text,
+      uid: isGroup ? params.groupId : params.uid,
+      msg: JSON.stringify(msgPayload),
     };
-
-    if (params.groupId) body.groupId = params.groupId;
-    if (params.buttons?.length) {
-      body.buttons = params.buttons.map((b) => ({ text: b.text, value: b.value }));
-    }
 
     try {
       const resp = await fetch(endpoint, {
@@ -139,14 +143,17 @@ export class TransportManager extends EventEmitter {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ secret: this.config.botSecret }),
         });
-        const data = (await resp.json()) as {
-          code: number;
-          data?: RawLuffaMessage[];
-        };
-        if (data.code === 200 && Array.isArray(data.data)) {
-          for (const msg of data.data) {
-            this.handleRawMessage(msg);
-          }
+        // Real Luffa Bot API /robot/receive returns the array directly,
+        // not wrapped in { code, data }. Handle both shapes for robustness.
+        const raw = await resp.json();
+        let messages: RawLuffaMessage[] = [];
+        if (Array.isArray(raw)) {
+          messages = raw as RawLuffaMessage[];
+        } else if (raw && typeof raw === 'object' && Array.isArray((raw as Record<string, unknown>).data)) {
+          messages = (raw as { data: RawLuffaMessage[] }).data;
+        }
+        for (const msg of messages) {
+          this.handleRawMessage(msg);
         }
       } catch {
         // Network errors are transient — continue polling

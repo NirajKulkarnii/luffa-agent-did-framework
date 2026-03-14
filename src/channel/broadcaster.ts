@@ -307,7 +307,7 @@ export class ChannelBroadcaster extends EventEmitter {
     }
 
     if (msg.format === "MARKET_UPDATE" && msg.data) {
-      const d = msg.data as MarketUpdate;
+      const d = msg.data as unknown as MarketUpdate;
       const change = d.change24h !== undefined
         ? ` (${d.change24h > 0 ? "+" : ""}${d.change24h.toFixed(2)}%)`
         : "";
@@ -327,11 +327,16 @@ export class ChannelBroadcaster extends EventEmitter {
   // ─── Luffa API Helpers ─────────────────────────────────────────────────────
 
   private async sendToUser(uid: string, text: string): Promise<boolean> {
+    // Real API: POST /robot/send { secret, uid, msg: JSON.stringify({text}) }
     try {
       const resp = await fetch(`${this.apiBase}/robot/send`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ secret: this.config.botSecret, uid, text }),
+        body: JSON.stringify({
+          secret: this.config.botSecret,
+          uid,
+          msg: JSON.stringify({ text }),
+        }),
       });
       const data = (await resp.json()) as { code: number };
       return data.code === 200;
@@ -340,15 +345,16 @@ export class ChannelBroadcaster extends EventEmitter {
     }
   }
 
-  private async sendToGroup(groupId: string, text: string): Promise<boolean> {
+  private async sendToGroup(groupUid: string, text: string): Promise<boolean> {
+    // Real API: POST /robot/sendGroup { secret, uid (=group uid), msg: JSON.stringify({text}) }
     try {
       const resp = await fetch(`${this.apiBase}/robot/sendGroup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           secret: this.config.botSecret,
-          groupId,
-          text,
+          uid: groupUid,
+          msg: JSON.stringify({ text }),
         }),
       });
       const data = (await resp.json()) as { code: number };
