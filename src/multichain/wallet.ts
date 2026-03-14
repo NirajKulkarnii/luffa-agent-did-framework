@@ -78,7 +78,7 @@ export const CHAIN_CONFIGS: Record<SupportedChain, ChainConfig> = {
     name: "Endless",
     rpcUrl: "https://rpc.endless.link/v1",
     nativeCurrency: { symbol: "EDS", decimals: 8 },
-    explorerUrl: "https://explorer.endless.link",
+    explorerUrl: "https://scan.endless.link",
     isTestnet: false,
   },
   ethereum: {

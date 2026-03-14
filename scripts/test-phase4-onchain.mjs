@@ -211,7 +211,7 @@ async function main() {
   if (registerTxHash) {
     console.log(`║   Register TX: ${registerTxHash.slice(0, 20)}...                  ║`);
   }
-  console.log("║   Explorer: https://explorer.endless.link/account/           ║");
+  console.log("║   Explorer: https://scan.endless.link/account/           ║");
   console.log("║             ...7a10399d5b3a096f67de7ae23399f77aac2ce5ea       ║");
   console.log("║             ?network=testnet                                  ║");
   console.log("╚══════════════════════════════════════════════════════════════╝");

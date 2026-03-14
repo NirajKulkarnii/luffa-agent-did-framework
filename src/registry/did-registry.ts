@@ -9,7 +9,7 @@
  * Deploy TX:        0xfbd0d530ba36d699c66e025233244dc0069b1c8388b6abbcc629733edccb61e1
  * Init TX:          0xcb26d4cee2fd12501176dea568b1805ace964dba65881b345689102cbff0d32a
  * Network:          Endless Testnet (chain_id=221)
- * Explorer:         https://explorer.endless.link/account/0x7a10399d5b3a096f67de7ae23399f77aac2ce5eab90909d47992730cb45ca2d0?network=testnet
+ * Explorer:         https://scan.endless.link/account/0x7a10399d5b3a096f67de7ae23399f77aac2ce5eab90909d47992730cb45ca2d0?network=testnet
  *
  * Architecture — Three-Layer Resolution:
  *

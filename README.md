@@ -5,7 +5,7 @@
 ### *The World's First Operating System for the Agentic Economy*
 
 [![Tests](https://img.shields.io/badge/tests-73%20passed-brightgreen)](https://github.com/CptM111/luffa-agent-did-framework)
-[![On-Chain](https://img.shields.io/badge/on--chain-DID%20Registry%20LIVE-blueviolet)](https://explorer.endless.link/account/0x7a10399d5b3a096f67de7ae23399f77aac2ce5eab90909d47992730cb45ca2d0?network=testnet)
+[![On-Chain](https://img.shields.io/badge/on--chain-DID%20Registry%20LIVE-blueviolet)](https://scan.endless.link/account/0x7a10399d5b3a096f67de7ae23399f77aac2ce5eab90909d47992730cb45ca2d0?network=testnet)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)](https://www.typescriptlang.org/)
 [![Move](https://img.shields.io/badge/Move-Smart%20Contract-orange)](https://github.com/CptM111/luffa-agent-did-framework/tree/main/contracts)
 [![Endless](https://img.shields.io/badge/Endless-Testnet%20%2F%20Mainnet-purple)](https://endless.link)
@@ -163,7 +163,7 @@ This is the most significant milestone in the project's history. The `luffa_did_
 | **Bytecode Version** | 6 (Endless-native, compiled with official Endless CLI v1.0.3) |
 | **Move Tests** | 7/7 passing |
 | **E2E On-Chain Tests** | 15/15 passing |
-| **Explorer** | [View on Endless Explorer](https://explorer.endless.link/account/0x7a10399d5b3a096f67de7ae23399f77aac2ce5eab90909d47992730cb45ca2d0?network=testnet) |
+| **Explorer** | [View on Endless Explorer](https://scan.endless.link/account/0x7a10399d5b3a096f67de7ae23399f77aac2ce5eab90909d47992730cb45ca2d0?network=testnet) |
 
 ### Contract Functions (16 total)
 
@@ -213,7 +213,7 @@ const result = await registry.registerOnChain({
 });
 
 console.log(`DID registered on-chain! TX: ${result.txHash}`);
-// Verify: https://explorer.endless.link/txn/{txHash}?network=testnet
+// Verify: https://scan.endless.link/txn/{txHash}?network=testnet
 ```
 
 ---

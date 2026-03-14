@@ -60,7 +60,7 @@ async function deploy() {
     console.log("Gas used:", result.gas_used);
     console.log("\nContract address:", addr);
     console.log("Module: " + addr + "::did_registry");
-    console.log("\nExplorer: https://explorer.endless.link/txn/" + committedTxn.hash + "?network=testnet");
+    console.log("\nExplorer: https://scan.endless.link/txn/" + committedTxn.hash + "?network=testnet");
   } else {
     console.log("❌ Deployment failed:", result.vm_status);
   }
