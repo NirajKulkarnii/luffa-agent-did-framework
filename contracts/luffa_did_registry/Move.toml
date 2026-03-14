@@ -1,0 +1,12 @@
+[package]
+name = "luffa_did_registry"
+version = "1.0.0"
+authors = ["Michael Liu <michael@luffa.im>"]
+
+[addresses]
+luffa_did_registry = "_"
+
+[dependencies]
+EndlessFramework = { local = "/home/ubuntu/endless-move-framework/endless-framework" }
+EndlessStdlib = { local = "/home/ubuntu/endless-move-framework/endless-stdlib" }
+MoveStdlib = { local = "/home/ubuntu/endless-move-framework/move-stdlib" }

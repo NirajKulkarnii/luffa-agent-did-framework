@@ -1,9 +1,70 @@
 {
   "name": "luffa-agent-did-framework",
-  "version": "2.0.0",
-  "description": "The definitive framework for AI Agents to autonomously create DID identities and communicate on the Luffa Web3×AI platform.",
+  "version": "4.0.0",
+  "description": "The world's first framework for AI Agents to autonomously acquire sovereign DID identity and communicate on the Luffa platform — the OS layer of the Agentic Economy.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./agent": {
+      "import": "./dist/agent/agent-v2.js",
+      "types": "./dist/agent/agent-v2.d.ts"
+    },
+    "./did": {
+      "import": "./dist/did/engine.js",
+      "types": "./dist/did/engine.d.ts"
+    },
+    "./wallet": {
+      "import": "./dist/wallet/engine.js",
+      "types": "./dist/wallet/engine.d.ts"
+    },
+    "./bot": {
+      "import": "./dist/bot/client.js",
+      "types": "./dist/bot/client.d.ts"
+    },
+    "./network": {
+      "import": "./dist/network/agent-network.js",
+      "types": "./dist/network/agent-network.d.ts"
+    },
+    "./dapp": {
+      "import": "./dist/dapp/connector.js",
+      "types": "./dist/dapp/connector.d.ts"
+    },
+    "./zkml": {
+      "import": "./dist/zkml/identity-proof.js",
+      "types": "./dist/zkml/identity-proof.d.ts"
+    },
+    "./mcp": {
+      "import": "./dist/mcp/server.js",
+      "types": "./dist/mcp/server.d.ts"
+    },
+    "./channel": {
+      "import": "./dist/channel/broadcaster.js",
+      "types": "./dist/channel/broadcaster.d.ts"
+    },
+    "./superbox": {
+      "import": "./dist/superbox/integration.js",
+      "types": "./dist/superbox/integration.d.ts"
+    },
+    "./multichain": {
+      "import": "./dist/multichain/wallet.js",
+      "types": "./dist/multichain/wallet.d.ts"
+    },
+    "./registry": {
+      "import": "./dist/registry/did-registry.js",
+      "types": "./dist/registry/did-registry.d.ts"
+    }
+  },
+  "files": [
+    "dist/**/*",
+    "README.md",
+    "LICENSE",
+    "ARCHITECTURE.md",
+    "AGENTS.md"
+  ],
   "bin": {
     "luffa-agent": "dist/cli/index.js"
   },
@@ -12,9 +73,11 @@
     "dev": "ts-node src/index.ts",
     "start": "node dist/index.js",
     "test": "jest --passWithNoTests",
+    "test:full": "node scripts/test-v3-full.mjs",
     "test:coverage": "jest --coverage",
     "lint": "eslint src --ext .ts",
     "format": "prettier --write src/**/*.ts",
+    "prepublishOnly": "npm run build && npm test",
     "agent:start": "ts-node src/cli/index.ts start",
     "agent:identity": "ts-node src/cli/index.ts identity",
     "agent:status": "ts-node src/cli/index.ts status"
@@ -24,15 +87,24 @@
     "did",
     "decentralized-identity",
     "ai-agent",
+    "agentic-economy",
     "web3",
     "endless",
     "blockchain",
     "autonomous-agent",
     "mcp",
-    "crypto"
+    "crypto",
+    "zkml",
+    "verifiable-credentials",
+    "multi-chain-wallet",
+    "superbox"
   ],
-  "author": "Michael Liu (Luffa / CptM111)",
-  "license": "Apache-2.0",
+  "author": "Michael Liu <michael@luffa.im> (https://luffa.im)",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.20.0",
     "@endlesslab/endless-ts-sdk": "^1.0.6",

@@ -1,0 +1,9 @@
+---
+profiles:
+  default:
+    network: Custom
+    private_key: "0x4ecea3dfce856a0eb0c47bc6ac5243ef3149470a887d0fa3a656340ad77b81ac"
+    public_key: "0xce050c0524fc61a5186a3c41b1406e6a25c785e58773b49f137250455a680d3c"
+    account: 0eb51bf94753272c2bab06e906be4436afba969a5cc8fcd539fcf1109f3613dc
+    rest_url: "https://rpc-test.endless.link/v1"
+    faucet_url: "https://faucet-test.endless.link/"

@@ -1,0 +1,50 @@
+---
+compiled_package_info:
+  package_name: luffa_did_registry
+  address_alias_instantiation:
+    Extensions: "0000000000000000000000000000000000000000000000000000000000000001"
+    core_resources: 000000000000000000000000000000000000000000000000000000000049dad7
+    endless_framework: "0000000000000000000000000000000000000000000000000000000000000001"
+    endless_std: "0000000000000000000000000000000000000000000000000000000000000001"
+    endless_token: "0000000000000000000000000000000000000000000000000000000000000004"
+    luffa_did_registry: 7a10399d5b3a096f67de7ae23399f77aac2ce5eab90909d47992730cb45ca2d0
+    std: "0000000000000000000000000000000000000000000000000000000000000001"
+    vm: "0000000000000000000000000000000000000000000000000000000000000000"
+    vm_reserved: "0000000000000000000000000000000000000000000000000000000000000000"
+  source_digest: A955AA8929C29E26E706E0111A038ABCF34CE1A85C1C8B2CD58E7F5050697EB0
+  build_flags:
+    dev_mode: false
+    test_mode: false
+    generate_docs: false
+    generate_abis: false
+    generate_move_model: true
+    full_model_generation: false
+    install_dir: ~
+    force_recompilation: false
+    additional_named_addresses:
+      luffa_did_registry: 7a10399d5b3a096f67de7ae23399f77aac2ce5eab90909d47992730cb45ca2d0
+    architecture: ~
+    fetch_deps_only: false
+    skip_fetch_latest_git_deps: false
+    compiler_config:
+      bytecode_version: ~
+      known_attributes:
+        - bytecode_instruction
+        - deprecated
+        - event
+        - expected_failure
+        - legacy_entry_fun
+        - legacy_entry_function
+        - native_interface
+        - resource_group
+        - resource_group_member
+        - test
+        - test_only
+        - verify_only
+        - view
+      skip_attribute_checks: false
+      compiler_version: ~
+dependencies:
+  - EndlessFramework
+  - EndlessStdlib
+  - MoveStdlib
