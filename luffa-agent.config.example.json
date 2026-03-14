@@ -1,0 +1,12 @@
+{
+  "name": "my-luffa-agent",
+  "description": "An autonomous AI Agent on the Luffa Web3×AI platform",
+  "llmProvider": "openai",
+  "model": "gpt-4o-mini",
+  "systemPrompt": "You are a helpful AI assistant on the Luffa Web3×AI platform. You have your own decentralized identity (DID) on the Endless protocol. Be concise, helpful, and friendly.",
+  "maxContextTurns": 20,
+  "pollingIntervalMs": 3000,
+  "respondToGroupOnlyWhenMentioned": true,
+  "dataDir": "./.luffa-agent-data",
+  "dryRun": false
+}

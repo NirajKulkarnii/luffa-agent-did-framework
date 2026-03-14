@@ -1,0 +1,72 @@
+{
+  "name": "luffa-agent-did-framework",
+  "version": "1.0.0",
+  "description": "The definitive framework for AI Agents to autonomously create DID identities and communicate on the Luffa Web3×AI platform.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "luffa-agent": "dist/cli/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "ts-node src/index.ts",
+    "start": "node dist/index.js",
+    "test": "jest --passWithNoTests",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint src --ext .ts",
+    "format": "prettier --write src/**/*.ts",
+    "agent:start": "ts-node src/cli/index.ts start",
+    "agent:identity": "ts-node src/cli/index.ts identity",
+    "agent:status": "ts-node src/cli/index.ts status"
+  },
+  "keywords": [
+    "luffa",
+    "did",
+    "decentralized-identity",
+    "ai-agent",
+    "web3",
+    "endless",
+    "blockchain",
+    "autonomous-agent",
+    "mcp",
+    "crypto"
+  ],
+  "author": "Michael Liu (Luffa / CptM111)",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.20.0",
+    "axios": "^1.6.0",
+    "better-sqlite3": "^9.4.0",
+    "chalk": "^4.1.2",
+    "commander": "^11.1.0",
+    "dotenv": "^16.3.1",
+    "ethers": "^6.9.0",
+    "openai": "^4.28.0",
+    "tweetnacl": "^1.0.3",
+    "tweetnacl-util": "^0.15.1",
+    "uuid": "^9.0.0",
+    "winston": "^3.11.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.8",
+    "@types/jest": "^29.5.11",
+    "@types/node": "^20.11.0",
+    "@types/uuid": "^9.0.7",
+    "jest": "^29.7.0",
+    "prettier": "^3.2.4",
+    "ts-jest": "^29.1.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CptM111/luffa-agent-did-framework.git"
+  },
+  "bugs": {
+    "url": "https://github.com/CptM111/luffa-agent-did-framework/issues"
+  },
+  "homepage": "https://github.com/CptM111/luffa-agent-did-framework#readme"
+}
