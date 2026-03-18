@@ -108,7 +108,7 @@ graph TD
     end
 
     subgraph "Endless Blockchain (Testnet · Mainnet)"
-        Registry[DID Registry Contract<br/>0x7a10...ca2d0 ✅ LIVE]
+        Registry[DID Registry Contract<br/>0x7a10...ca2d0]
         Chain[Endless Chain<br/>EDS · FA-Tokens]
 
         DID <-->|register · resolve · update| Registry
