@@ -24,7 +24,7 @@ import {
   Ed25519PrivateKey,
   AccountAddress,
 } from "@endlesslab/endless-ts-sdk";
-import { createCipheriv, createDecipheriv, randomBytes, pbkdf2Sync } from "crypto";
+import { createDecipheriv, pbkdf2Sync } from "crypto";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -469,15 +469,16 @@ export class AgentWalletEngine {
     return BigInt(whole) * BigInt(10 ** decimals) + BigInt(fracPadded);
   }
 
-  private decryptPrivateKey(encryptedHex: string, passphrase: string): string {
-    const encrypted = Buffer.from(encryptedHex, "hex");
-    const salt = encrypted.slice(0, 32);
-    const iv = encrypted.slice(32, 48);
-    const tag = encrypted.slice(48, 64);
-    const ciphertext = encrypted.slice(64);
-    const key = pbkdf2Sync(passphrase, salt, 100_000, 32, "sha256");
+  private decryptPrivateKey(encryptedData: string, passphrase: string): string {
+    // Format matches DIDEngine.encryptSecretKey: salt:iv:authTag:ciphertext (base64, colon-separated)
+    const [saltB64, ivB64, authTagB64, ciphertextB64] = encryptedData.split(":");
+    const salt = Buffer.from(saltB64, "base64");
+    const iv = Buffer.from(ivB64, "base64");
+    const authTag = Buffer.from(authTagB64, "base64");
+    const ciphertext = Buffer.from(ciphertextB64, "base64");
+    const key = pbkdf2Sync(passphrase, salt, 390_000, 32, "sha256");
     const decipher = createDecipheriv("aes-256-gcm", key, iv);
-    decipher.setAuthTag(tag);
+    decipher.setAuthTag(authTag);
     const decrypted = Buffer.concat([decipher.update(ciphertext), decipher.final()]);
     return decrypted.toString("hex");
   }
