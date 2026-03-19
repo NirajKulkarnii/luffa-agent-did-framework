@@ -40,6 +40,7 @@ import {
   type IntroducePayload,
 } from "../network/agent-network.js";
 import { DAppConnector, Web2APIAdapter } from "../dapp/connector.js";
+import { SpendingGuard, type SpendingLimits } from "../security/spending-guard.js";
 import type { AgentConfig, ParsedMessage, AgentIdentity } from "../types/index.js";
 import OpenAI from "openai";
 
@@ -50,6 +51,8 @@ export interface AgentV2Config extends AgentConfig {
   capabilities?: AgentCapability[];
   /** Maximum EDS amount that can be transferred without human confirmation */
   autoApproveTransferEDS?: number;
+  /** Rolling time-window spending limits — prevents wallet drain via micro-transfers */
+  spendingLimits?: SpendingLimits;
   /** Passphrase for decrypting the stored private key */
   passphrase?: string;
   /** OpenAI-compatible API key */
@@ -70,6 +73,7 @@ export class LuffaAgentV2 extends EventEmitter {
   protected dappConnector: DAppConnector | null = null;
   protected web2Adapter: Web2APIAdapter | null = null;
   protected pendingRequests: PendingRequestTracker;
+  protected spendingGuard: SpendingGuard | null = null;
   protected openai: OpenAI | null = null;
   protected identity: AgentIdentity | null = null;
   protected isRunning = false;
@@ -99,6 +103,9 @@ export class LuffaAgentV2 extends EventEmitter {
     this.wallet = new AgentWalletEngine(this.config.walletNetwork, this.config.dryRun);
     this.networkRouter = new AgentNetworkRouter();
     this.pendingRequests = new PendingRequestTracker();
+    if (this.config.spendingLimits) {
+      this.spendingGuard = new SpendingGuard(this.config.spendingLimits);
+    }
 
     this.setupNetworkHandlers();
   }
@@ -392,11 +399,21 @@ export class LuffaAgentV2 extends EventEmitter {
       return;
     }
 
+    // Check spending guard before anything else
+    if (this.spendingGuard) {
+      const guardResult = this.spendingGuard.check(amountNum);
+      if (!guardResult.allowed) {
+        await this.sendReply(msg, `🛡️ Transfer blocked by spending guard: ${guardResult.reason}`);
+        return;
+      }
+    }
+
     // Check auto-approve threshold
     const threshold = this.config.autoApproveTransferEDS ?? 0;
     if (threshold > 0 && amountNum <= threshold) {
       // Auto-approve
       const result = await this.wallet.transfer({ to, amount });
+      if (result.success) this.spendingGuard?.record(amountNum);
       await this.sendReply(msg, this.wallet.formatTransferConfirmation({ to, amount }, result));
       return;
     }
@@ -430,6 +447,7 @@ export class LuffaAgentV2 extends EventEmitter {
     this.pendingRequests.track(requestId, envelope).then(async (approved) => {
       if (approved) {
         const result = await this.wallet.transfer({ to, amount });
+        if (result.success) this.spendingGuard?.record(amountNum);
         await this.botClient.sendDirectMessage({
           uid: msg.uid,
           text: this.wallet.formatTransferConfirmation({ to, amount }, result),
