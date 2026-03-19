@@ -110,8 +110,11 @@ export class AgentWalletEngine {
    * The same passphrase used by the DID engine must be provided.
    */
   async initFromEncryptedKey(encryptedHex: string, passphrase: string): Promise<void> {
-    const privateKeyHex = this.decryptPrivateKey(encryptedHex, passphrase);
-    const privateKey = new Ed25519PrivateKey(privateKeyHex);
+    const decrypted = this.decryptPrivateKey(encryptedHex, passphrase);
+    // DIDEngine stores the full 64-byte NaCl secret key (seed + public key).
+    // Ed25519PrivateKey expects only the 32-byte seed (first half).
+    const seedHex = decrypted.slice(0, 64);
+    const privateKey = new Ed25519PrivateKey(seedHex);
     this.account = Account.fromPrivateKey({ privateKey });
   }
 
